@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Khumaryaan Grill — Order Online</title>
+<style>
+  :root{
+    --bg:#0f1113;           /* charcoal background */
+    --card:#16181a;         /* card surface */
+    --muted:#9aa1a6;
+    --accent:#e03b3b;       /* glowing red */
+    --accent-2:#d9a441;     /* gold highlight */
+    --glass: rgba(255,255,255,0.03);
+    --radius:14px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#090a0b);color:#e6eef2}
+  header{
+    display:flex;align-items:center;gap:14px;
+    background:linear-gradient(90deg,var(--bg),#0b0c0d);padding:20px 26px;border-bottom:1px solid rgba(255,255,255,0.03);
+  }
+  .logo {
+    width:46px;height:46px;border-radius:10px;background:linear-gradient(145deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#111;font-size:1.05rem;
+    box-shadow:0 6px 20px rgba(224,59,59,0.12), inset 0 -2px 6px rgba(0,0,0,0.25);
+  }
+  header h1{font-size:1.2rem;margin:0;font-weight:700;color:#fff}
+  header p{margin:0;color:var(--muted);font-size:0.9rem}
+  .wrap{max-width:1200px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:2fr 1fr;gap:22px}
+  /* MENU CARD */
+  .menu-card{background:linear-gradient(180deg,var(--card),rgba(22,24,26,0.95));border-radius:var(--radius);padding:22px;box-shadow:0 10px 40px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.03)}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .title{display:flex;flex-direction:column}
+  .title h2{margin:0;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
+  .title span{color:var(--muted);font-size:0.85rem}
+  .search {margin-left:auto}
+  .search input{background:var(--glass);border:1px solid rgba(255,255,255,0.03);padding:8px 12px;border-radius:10px;color:#e8eef2;width:260px}
+  /* categories */
+  .category{margin-top:18px}
+  .category h3{margin:0 0 12px 0;padding:8px 10px;border-radius:8px;color:var(--accent-2);background:linear-gradient(90deg, rgba(224,59,59,0.03), rgba(217,164,65,0.03));display:inline-block}
+  .items{display:grid;grid-template-columns:repeat(1,1fr);gap:12px;margin-top:10px}
+  .item{
+    display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+    border:1px solid rgba(255,255,255,0.03);transition:transform .16s ease, box-shadow .16s;
+  }
+  .item:hover{transform:translateY(-6px);box-shadow:0 8px 30px rgba(0,0,0,0.6)}
+  .thumb{width:86px;height:66px;border-radius:10px;object-fit:cover;flex-shrink:0;transition:transform .22s ease}
+  .thumb:hover{transform:scale(1.06)}
+  .meta{flex:1;display:flex;flex-direction:column}
+  .meta .name{font-weight:700;color:#f7fbfc}
+  .meta .desc{color:var(--muted);font-size:0.92rem;margin-top:6px}
+  .controls{display:flex;align-items:center;gap:10px}
+  .price{font-weight:800;color:var(--accent-2);min-width:86px;text-align:right}
+  input.qty{width:64px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:#fff;text-align:center}
+  input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent)}
+  /* CART */
+  .cart-card{background:linear-gradient(180deg,#0e1113,#0b0c0d);border-radius:var(--radius);padding:18px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 12px 40px rgba(0,0,0,0.6);position:sticky;top:28px;height:fit-content}
+  .cart-card h3{margin:0;color:var(--accent-2)}
+  .cart-list{margin-top:12px;max-height:430px;overflow:auto;padding-right:6px}
+  .cart-row{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03)}
+  .cart-row .left{display:flex;gap:10px;align-items:center}
+  .cart-row .name{font-weight:700}
+  .cart-actions{display:flex;gap:8px;align-items:center}
+  .small-btn{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;color:var(--muted);cursor:pointer}
+  .total{margin-top:14px;text-align:right;font-weight:800;color:#fff;font-size:1.08rem}
+  .place-btn{margin-top:12px;background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:12px;border-radius:10px;color:#111;font-weight:800;cursor:pointer;width:100%}
+  .clear-btn{margin-top:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:10px;color:var(--muted);cursor:pointer;width:100%}
+  .status{margin-top:10px;color:#a6f0c4;font-weight:700}
+  /* responsive */
+  @media (max-width:980px){
+    .wrap{grid-template-columns:1fr; padding:10px}
+    .thumb{width:80px;height:60px}
+  }
+  /* tiny helper */
+  .hint{font-size:0.86rem;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KG</div>
+  <div>
+    <h1 style="margin:0;color:#fff;font-size:1.05rem">Khumaryaan Grill</h1>
+    <p style="margin:0;color:var(--muted);font-size:0.85rem">Order online — fresh, fast & flavorful</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- MENU -->
+  <main class="menu-card" aria-label="Menu">
+    <div class="topbar">
+      <div class="title">
+        <h2>Full Menu</h2>
+        <span class="hint">Tap any item to add it to your cart. Quantities update live.</span>
+      </div>
+      <div class="search">
+        <input id="searchInput" placeholder="Search items (e.g. 'pide' or 'adana')" />
+      </div>
+    </div>
+
+    <div id="menuContent"></div>
+  </main>
+
+  <!-- CART -->
+  <aside class="cart-card" aria-label="Cart">
+    <h3>Your Cart</h3>
+    <div class="cart-list" id="cartList"></div>
+    <div class="total" id="cartTotal">Total: Rs 0</div>
+    <button class="place-btn" id="placeOrderBtn">Place Order</button>
+    <button class="clear-btn" id="clearCartBtn">Clear Cart</button>
+    <div class="status" id="statusMsg"></div>
+  </aside>
+</div>
+
+<script>
+/* -------------------------
+   Configuration / Helpers
+   ------------------------- */
+const backendURL = "http://192.168.18.39:5000/order";
+
+/* Convert menu name to lowercase-hyphen filename:
+   - lowercase, replace non-alnum with hyphen, collapse multiple hyphens, trim edges.
+   Example: "Adana Roll (Chicken)" -> "adana-roll-chicken.jpg" */
+function imgFilenameFromName(name){
+  return name.toLowerCase()
+    .replace(/[\u2019']/g, '')                 // remove apostrophes
+    .replace(/[^a-z0-9]+/g, '-')               // non-alphanumeric -> hyphen
+    .replace(/^-+|-+$/g, '')                   // trim edge hyphens
+    .replace(/-+/g, '-') + ".jpg";
+}
+
+/* Karachi date key: ensure daily reset aligned to Asia/Karachi timezone */
+function karachiDateKey(){
+  // get time string localized to Asia/Karachi, then parse
+  const parts = new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' });
+  const d = new Date(parts);
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+/* Format number with commas */
+function formatNumber(n){ return n.toLocaleString(); }
+
+/* -------------------------
+   Full menu (merged from your provided menu)
+   Multi-price entries were split into separate objects already
+   ------------------------- */
+const MENU = [
+  // Warm Up
+  {cat:"Warm Up", name:"Hummus", price:699, desc:"Smooth chickpea & tahini dip"},
+  {cat:"Warm Up", name:"Turkish Coban Salad", price:399, desc:"Cucumber, tomato & herbs"},
+  {cat:"Warm Up", name:"Fattoush", price:399, desc:"Crisp salad with toasted pita"},
+  {cat:"Warm Up", name:"Baba Ghanush", price:399, desc:"Smoky aubergine purée"},
+  {cat:"Warm Up", name:"Mutabbel", price:399, desc:"Roasted eggplant with tahini"},
+  {cat:"Warm Up", name:"Ezme", price:199, desc:"Spicy tomato & herb dip"},
+
+  // Fast Food
+  {cat:"Fast Food", name:"Lahmacun", price:399, desc:"Thin flatbread with spiced meat"},
+  {cat:"Fast Food", name:"Cheese Pide", price:1099, desc:"Golden flatbread with melted cheese"},
+  {cat:"Fast Food", name:"Chicken Pide", price:1199, desc:"Flatbread stuffed with chicken"},
+  {cat:"Fast Food", name:"Chop-meat Pide", price:1299, desc:"Pide topped with chop-cut meat"},
+  {cat:"Fast Food", name:"Full-mixed Pide", price:1399, desc:"Mixed meats & veggies"},
+  {cat:"Fast Food", name:"Doner Roll", price:699, desc:"Doner wrapped with salad & sauces"},
+  {cat:"Fast Food", name:"Doner Platter", price:699, desc:"Doner meat with sides"},
+  {cat:"Fast Food", name:"Doner Platter with Rice", price:799, desc:"Doner with rice & salad"},
+  {cat:"Fast Food", name:"Doner Sandwich", price:699, desc:"Doner in soft bread"},
+  {cat:"Fast Food", name:"Pita Doner", price:799, desc:"Doner folded in pita"},
+  {cat:"Fast Food", name:"Adana Roll (Chicken)", price:699, desc:"Spiced minced chicken roll"},
+  {cat:"Fast Food", name:"Adana Roll (Lamb)", price:799, desc:"Spiced minced lamb roll"},
+  {cat:"Fast Food", name:"Shish Roll (Chicken)", price:699, desc:"Grilled shish in bread"},
+  {cat:"Fast Food", name:"Shish Roll (Lamb)", price:799, desc:"Grilled lamb shish roll"},
+  {cat:"Fast Food", name:"Fries", price:249, desc:"Crispy golden fries"},
+
+  // Add-Ons
+  {cat:"Add-Ons", name:"Shish (Chicken)", price:399, desc:"Single shish skewer (chicken)"},
+  {cat:"Add-Ons", name:"Shish (Lamb)", price:599, desc:"Single shish skewer (lamb)"},
+  {cat:"Add-Ons", name:"Balloon Bread", price:80, desc:"Puffy flatbread"},
+  {cat:"Add-Ons", name:"Lavash", price:60, desc:"Thin soft flatbread"},
+  {cat:"Add-Ons", name:"Naan Bread", price:80, desc:"Classic naan bread"},
+
+  // Main Course - Me Time
+  {cat:"Main Course", name:"Chops on Shish (Lamb)", price:1799, desc:"4 shish with lavash & salad"},
+  {cat:"Main Course", name:"Lokum Platter (Lamb)", price:1799, desc:"Tender lamb undercut"},
+  {cat:"Main Course", name:"Adana Kabab (Chicken)", price:1199, desc:"2 minced chicken kababs"},
+  {cat:"Main Course", name:"Adana Kabab (Lamb)", price:1399, desc:"2 minced lamb kababs"},
+  {cat:"Main Course", name:"Shish Platter (Chicken)", price:1299, desc:"2 chicken shish with sides"},
+  {cat:"Main Course", name:"Shish Platter (Lamb)", price:1599, desc:"2 lamb shish with sides"},
+  {cat:"Main Course", name:"Chicken Wings Platter", price:999, desc:"Wings with lavash & salad"},
+  {cat:"Main Course", name:"Adana Mixed Platter", price:1399, desc:"Mixed Adana selection"},
+  {cat:"Main Course", name:"Shish Mixed Platter", price:1399, desc:"Mixed shish selection"},
+  {cat:"Main Course", name:"Turkish Handi (Chicken)", price:1399, desc:"Slow-cooked chicken handi"},
+  {cat:"Main Course", name:"Turkish Handi (Lamb)", price:1999, desc:"Slow-cooked lamb handi"},
+  {cat:"Main Course", name:"Iskander Kabab (Chicken)", price:1499, desc:"Doner over bread with tomato sauce"},
+  {cat:"Main Course", name:"Iskander Kabab (Lamb)", price:1799, desc:"Lamb version of Iskender"},
+  {cat:"Main Course", name:"Baklava Kabab (Chicken)", price:1299, desc:"Skewered chicken wrapped in thin bread"},
+  {cat:"Main Course", name:"Baklava Kabab (Lamb)", price:1599, desc:"Skewered lamb wrapped in thin bread"},
+
+  // Sharing
+  {cat:"Sharing", name:"BBQ Platter (2 Persons - Chicken)", price:2999, desc:"2 shish chicken, etc."},
+  {cat:"Sharing", name:"BBQ Platter (2 Persons - Lamb)", price:3999, desc:"2 shish lamb, etc."},
+  {cat:"Sharing", name:"Mixed Platter (2 Persons)", price:3499, desc:"Variety platter for two"},
+  {cat:"Sharing", name:"BBQ Platter (4 Persons - Chicken)", price:5499, desc:"Family chicken BBQ"},
+  {cat:"Sharing", name:"BBQ Platter (4 Persons - Lamb)", price:6999, desc:"Family lamb BBQ"},
+  {cat:"Sharing", name:"Mixed Platter (4 Persons)", price:6499, desc:"Variety platter for four"},
+  {cat:"Sharing", name:"Family BBQ Platter (6 Persons - Chicken)", price:8999, desc:"Large chicken BBQ"},
+  {cat:"Sharing", name:"Family BBQ Platter (6 Persons - Lamb)", price:13999, desc:"Large lamb BBQ"},
+  {cat:"Sharing", name:"Family Mixed Platter (6 Persons)", price:11999, desc:"Big mixed family platter"},
+
+  // Sweet Treats
+  {cat:"Sweet Treats", name:"Turkish Revani", price:399, desc:"Semolina cake soaked in syrup"},
+  {cat:"Sweet Treats", name:"Knafeh", price:799, desc:"Cheesy pastry soaked in syrup"},
+  {cat:"Sweet Treats", name:"Baklava", price:499, desc:"Filo pastry with chopped nuts"},
+  {cat:"Sweet Treats", name:"Tiramisu", price:199, desc:"Coffee-soaked layers with mascarpone"},
+  {cat:"Sweet Treats", name:"Ice Cream (Single Scoop)", price:199, desc:"Single scoop"},
+  {cat:"Sweet Treats", name:"Ice Cream (Double Scoop)", price:299, desc:"Double scoop"},
+
+  // Drinks - Hot & Cold
+  {cat:"Drinks", name:"Turkish Tea", price:149, desc:"Traditional hot tea"},
+  {cat:"Drinks", name:"Karhak Chai", price:199, desc:"Spiced chai"},
+  {cat:"Drinks", name:"Qehwa", price:99, desc:"Light Arabic coffee"},
+  {cat:"Drinks", name:"Soft Drink", price:199, desc:"Coke, Sprite, etc."},
+  {cat:"Drinks", name:"Water (500 ml)", price:69, desc:"Bottled water"},
+  {cat:"Drinks", name:"Water (1.5 l)", price:149, desc:"Large bottled water"},
+
+  // Specials
+  {cat:"Specials", name:"Ottoman Sharbat", price:199, desc:"Refreshing syrup drink"},
+  {cat:"Specials", name:"Ayran", price:299, desc:"Salted yogurt drink"},
+  {cat:"Specials", name:"Mint Margarita", price:399, desc:"Non-alcoholic mint drink"},
+  {cat:"Specials", name:"Pina Colada", price:599, desc:"Tropical blended drink"},
+  {cat:"Specials", name:"Lemonade", price:299, desc:"Fresh lemonade"},
+  {cat:"Specials", name:"Fresh Lime", price:299, desc:"Classic lime drink"},
+  {cat:"Specials", name:"Classic Lemon & Mint Mojito", price:499, desc:"Virgin mojito"},
+  {cat:"Specials", name:"Apple Mint Cooler", price:499, desc:"Fruity cooler"},
+  {cat:"Specials", name:"Cold Coffee", price:499, desc:"Iced coffee"},
+  {cat:"Specials", name:"Saudi Champagne (Half)", price:999, desc:"Special beverage"},
+  {cat:"Specials", name:"Saudi Champagne (Full)", price:1899, desc:"Large size"},
+  {cat:"Specials", name:"Fresh Juice (Seasonal)", price:599, desc:"Seasonal fresh juice"}
+];
+
+
+/* -------------------------
+   Render menu grouped by category
+   ------------------------- */
+const menuContent = document.getElementById('menuContent');
+
+function groupAndRender(filterText=''){
+  menuContent.innerHTML = '';
+  const grouped = menuReduce(MENU.filter(it => it.name.toLowerCase().includes(filterText.toLowerCase()) || (it.desc && it.desc.toLowerCase().includes(filterText.toLowerCase()))));
+  for(const cat of Object.keys(grouped)){
+    const section = document.createElement('section');
+    section.className = 'category';
+    section.innerHTML = `<h3>${cat}</h3><div class="items"></div>`;
+    const itemsDiv = section.querySelector('.items');
+    grouped[cat].forEach(it=>{
+      const imgFile = '/images/' + imgFilenameFromName(it.name);
+      const itemEl = document.createElement('div');
+      itemEl.className = 'item';
+      itemEl.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px">
+          <input type="checkbox" class="addCheck" aria-label="Add ${escapeHtml(it.name)}" />
+          <img class="thumb" src="${imgFile}" alt="${escapeHtml(it.name)}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,${encodeURIComponent(noImageSVG())}'" />
+          <div class="meta">
+            <div class="name">${escapeHtml(it.name)}</div>
+            <div class="desc">${escapeHtml(it.desc || '')}</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="price">Rs ${formatNumber(it.price)}</div>
+          <input class="qty" type="number" min="1" value="1" />
+        </div>
+      `;
+      // attach dataset for reference
+      itemEl.querySelector('.addCheck').dataset.name = it.name;
+      itemEl.querySelector('.addCheck').dataset.price = it.price;
+      itemsDiv.appendChild(itemEl);
+    });
+    menuContent.appendChild(section);
+  }
+}
+
+function menuReduce(list){
+  return list.reduce((acc,it)=>{
+    acc[it.cat] = acc[it.cat] || [];
+    acc[it.cat].push(it);
+    return acc;
+  }, {});
+}
+
+/* -------------------------
+   No-image SVG (data URI) - subtle placeholder
+   ------------------------- */
+function noImageSVG(){
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='360' height='240'>
+    <rect width='100%' height='100%' fill='#1b1d1f'/>
+    <g fill='${encodeURIComponent('#6b7176')}' font-family='Arial' font-size='18'>
+      <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#6b7176'>No Image</text>
+    </g>
+  </svg>`;
+  return svg;
+}
+
+/* -------------------------
+   Cart handling + persistence + daily reset (karachi)
+   ------------------------- */
+const CART_KEY = 'kh_cart_v3';
+const CART_DATE_KEY = 'kh_cart_date_v3';
+
+function loadCart(){
+  const savedDate = localStorage.getItem(CART_DATE_KEY);
+  const today = karachiDateKey();
+  if(savedDate !== today){
+    localStorage.removeItem(CART_KEY);
+    localStorage.setItem(CART_DATE_KEY, today);
+    return [];
+  }
+  try{
+    const raw = localStorage.getItem(CART_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+
+function saveCart(cart){
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  localStorage.setItem(CART_DATE_KEY, karachiDateKey());
+}
+
+/* Rebuild cart from current UI selections */
+function rebuildCartFromUI(){
+  const cart = [];
+  document.querySelectorAll('.item').forEach(item=>{
+    const cb = item.querySelector('.addCheck');
+    if(cb && cb.checked){
+      const qty = parseInt(item.querySelector('.qty').value) || 1;
+      const name = cb.dataset.name;
+      const price = Number(cb.dataset.price);
+      cart.push({name, price, qty});
+    }
+  });
+  saveCart(cart);
+  renderCart(cart);
+  return cart;
+}
+
+/* Render cart */
+function renderCart(cart){
+  const cartList = document.getElementById('cartList');
+  cartList.innerHTML = '';
+  let total = 0;
+  cart.forEach(it=>{
+    const row = document.createElement('div');
+    row.className = 'cart-row';
+    row.innerHTML = `
+      <div class="left">
+        <div class="name">${escapeHtml(it.name)}</div>
+        <div style="color:var(--muted);font-size:0.86rem">${it.qty} × Rs ${formatNumber(it.price)}</div>
+      </div>
+      <div class="right">
+        <div style="font-weight:800">Rs ${formatNumber(it.price * it.qty)}</div>
+        <div class="cart-actions" style="margin-top:6px">
+          <button class="small-btn dec" data-name="${escapeAttr(it.name)}">−</button>
+          <button class="small-btn inc" data-name="${escapeAttr(it.name)}">+</button>
+          <button class="small-btn remove" data-name="${escapeAttr(it.name)}">Remove</button>
+        </div>
+      </div>
+    `;
+    cartList.appendChild(row);
+    total += it.price * it.qty;
+  });
+  document.getElementById('cartTotal').innerText = 'Total: Rs ' + formatNumber(total);
+}
+
+/* Utility: escape for HTML insertion */
+function escapeHtml(s){ return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeAttr(s){ return String(s || '').replace(/"/g,'&quot;'); }
+
+/* -------------------------
+   Init: render menu and restore cart state
+   ------------------------- */
+groupAndRender();
+
+(function initFromStorage(){
+  const saved = loadCart();
+  if(saved.length){
+    // check corresponding UI elements and mark
+    saved.forEach(it=>{
+      const cb = [...document.querySelectorAll('.addCheck')].find(x => x.dataset.name === it.name);
+      if(cb){
+        cb.checked = true;
+        const itemEl = cb.closest('.item');
+        const q = itemEl.querySelector('.qty');
+        q.value = it.qty;
+      }
+    });
+    renderCart(saved);
+  } else {
+    renderCart([]);
+  }
+})();
+
+/* -------------------------
+   Events: search, add/remove, qty change
+   ------------------------- */
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  groupAndRender(e.target.value);
+  // restore cart UI selections after filtering
+  const saved = loadCart();
+  if(saved.length){
+    saved.forEach(it=>{
+      const cb = [...document.querySelectorAll('.addCheck')].find(x => x.dataset.name === it.name);
+      if(cb){
+        cb.checked = true;
+        cb.closest('.item').querySelector('.qty').value = it.qty;
+      }
+    });
+  }
+});
+
+/* Delegate change events */
+document.addEventListener('change', (e)=>{
+  if(e.target.matches('.addCheck') || e.target.matches('.qty')){
+    rebuildCartFromUI();
+  }
+});
+
+/* Buttons inside cart: increment/decrement/remove */
+document.getElementById('cartList').addEventListener('click', (e)=>{
+  const target = e.target;
+  if(target.matches('.inc') || target.matches('.dec') || target.matches('.remove')){
+    const name = target.dataset.name;
+    const cart = loadCart();
+    const idx = cart.findIndex(c => c.name === name);
+    if(idx === -1) return;
+    if(target.matches('.inc')) cart[idx].qty += 1;
+    if(target.matches('.dec')) cart[idx].qty = Math.max(1, cart[idx].qty - 1);
+    if(target.matches('.remove')) cart.splice(idx,1);
+    saveCart(cart);
+    // sync UI checkboxes and qty inputs
+    const cb = [...document.querySelectorAll('.addCheck')].find(x=>x.dataset.name===name);
+    if(cb){
+      cb.checked = cart.some(x=>x.name===name);
+      const itemEl = cb.closest('.item');
+      if(itemEl) itemEl.querySelector('.qty').value = (cart.find(x=>x.name===name) || {qty:1}).qty;
+    }
+    renderCart(cart);
+  }
+});
+
+/* Clear cart button */
+document.getElementById('clearCartBtn').addEventListener('click', ()=>{
+  if(!confirm('Clear the cart now?')) return;
+  localStorage.removeItem(CART_KEY);
+  localStorage.setItem(CART_DATE_KEY, karachiDateKey());
+  document.querySelectorAll('.addCheck').forEach(cb=>cb.checked=false);
+  document.querySelectorAll('.qty').forEach(q=>q.value=1);
+  renderCart([]);
+  showStatus('Cart cleared.');
+});
+
+/* Place order */
+document.getElementById('placeOrderBtn').addEventListener('click', ()=>{
+  const cart = loadCart();
+  if(!cart.length){ alert('Your cart is empty. Add items first.'); return; }
+  const total = cart.reduce((s,i)=>s + i.price * i.qty, 0);
+  const payload = { items: cart, total };
+  showStatus('Sending order...');
+  fetch(backendURL, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.json().catch(()=>({status:'error', message:'Invalid JSON'})))
+  .then(res => {
+    if(res && res.status === 'success'){
+      showStatus('Order placed ✓  ID: ' + (res.order_id || '[no id]'));
+      // clear cart
+      localStorage.removeItem(CART_KEY);
+      localStorage.setItem(CART_DATE_KEY, karachiDateKey());
+      document.querySelectorAll('.addCheck').forEach(cb=>cb.checked=false);
+      document.querySelectorAll('.qty').forEach(q=>q.value=1);
+      renderCart([]);
+    } else {
+      showStatus('Order failed: ' + (res && res.message ? res.message : 'Server error'));
+    }
+  })
+  .catch(err => showStatus('Network error: ' + err));
+});
+
+/* Small status display */
+function showStatus(msg, timeout=5000){
+  const el = document.getElementById('statusMsg');
+  el.innerText = msg;
+  if(timeout) setTimeout(()=>{ if(el.innerText === msg) el.innerText = ''; }, timeout);
+}
+
+/* -------------------------
+   Daily reset: check Karachi date every 20s and reset if changed
+   ------------------------- */
+let lastKey = localStorage.getItem(CART_DATE_KEY) || karachiDateKey();
+setInterval(()=>{
+  const now = karachiDateKey();
+  if(now !== lastKey){
+    localStorage.removeItem(CART_KEY);
+    localStorage.setItem(CART_DATE_KEY, now);
+    document.querySelectorAll('.addCheck').forEach(cb=>cb.checked=false);
+    document.querySelectorAll('.qty').forEach(q=>q.value=1);
+    renderCart([]);
+    showStatus('New day (Asia/Karachi): cart reset.');
+    lastKey = now;
+  }
+}, 20000);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khumariyaan Grill Online Order</title>
+<style>
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; margin: 0; padding: 0; }
+header { background: #e74c3c; color: white; padding: 25px; text-align: center; font-size: 2em; font-weight: bold; }
+.container { max-width: 900px; margin: 30px auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0px 5px 20px rgba(0,0,0,0.1);}
+h2 { border-bottom: 2px solid #e74c3c; padding-bottom: 5px; margin-bottom: 20px; }
+.category { margin-bottom: 25px; }
+.category h3 { color: #e74c3c; margin-bottom: 15px; }
+.menu-item { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+.menu-item label { flex: 1; font-weight: 500; }
+.menu-item input[type="number"] { width: 60px; padding: 4px; border-radius: 5px; border: 1px solid #ccc; }
+button { padding: 12px 25px; background: #e74c3c; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1em; margin-top: 15px; }
+button:hover { background: #c0392b; }
+#total { font-weight: bold; margin-top: 20px; font-size: 1.2em; }
+#status { margin-top: 10px; font-weight: bold; color: green; }
+</style>
+</head>
+<body>
+<header>Khumariyaan Grill Online Order</header>
+<div class="container">
+
+<h2>Menu</h2>
+
+<!-- Category: Burgers -->
+<div class="category">
+<h3>Burgers</h3>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="10" value="Chicken Burger"> Chicken Burger - $10</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="12" value="Beef Burger"> Beef Burger - $12</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="8" value="Veg Burger"> Veg Burger - $8</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+</div>
+
+<!-- Category: Fries & Sides -->
+<div class="category">
+<h3>Fries & Sides</h3>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="5" value="French Fries"> French Fries - $5</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="6" value="Cheese Fries"> Cheese Fries - $6</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="4" value="Onion Rings"> Onion Rings - $4</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+</div>
+
+<!-- Category: Drinks -->
+<div class="category">
+<h3>Drinks</h3>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="3" value="Soft Drink"> Soft Drink - $3</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="4" value="Lemonade"> Lemonade - $4</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="5" value="Iced Tea"> Iced Tea - $5</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+</div>
+
+<!-- Category: Desserts -->
+<div class="category">
+<h3>Desserts</h3>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="4" value="Chocolate Cake"> Chocolate Cake - $4</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="3" value="Ice Cream"> Ice Cream - $3</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+<div class="menu-item">
+    <label><input type="checkbox" class="item" data-price="5" value="Brownie"> Brownie - $5</label>
+    <input type="number" min="1" value="1" class="qty">
+</div>
+</div>
+
+<button id="orderBtn">Generate Bill & Send Order</button>
+<div id="total"></div>
+<div id="status"></div>
+</div>
+
+<script>
+// Auto-detect backend URL
+const backendURL = "http://127.0.0.1:5000/order"; // Use LAN IP if needed
+
+document.getElementById("orderBtn").addEventListener("click", () => {
+    const items = [];
+    let total = 0;
+
+    document.querySelectorAll(".menu-item").forEach((menu) => {
+        const checkbox = menu.querySelector(".item");
+        const qty = parseInt(menu.querySelector(".qty").value) || 1;
+        if(checkbox.checked){
+            items.push({name: checkbox.value, qty: qty, price: parseFloat(checkbox.dataset.price)});
+            total += qty * parseFloat(checkbox.dataset.price);
+        }
+    });
+
+    if(items.length === 0){
+        alert("Please select at least one item.");
+        return;
+    }
+
+    document.getElementById("total").innerText = "Total: $" + total;
+
+    fetch(backendURL, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({items: items, total: total})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === "success"){
+            document.getElementById("status").innerText = `Order #${data.order_id} received!`;
+        } else {
+            document.getElementById("status").innerText = "Error sending order.";
+        }
+    })
+    .catch(err => {
+        document.getElementById("status").innerText = "Error connecting to server.";
+    });
+});
+</script>
+</body>
+</html>

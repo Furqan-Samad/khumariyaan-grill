@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: khumariyaan-grill
+    env: python
+    buildCommand: ""
+    startCommand: python grill_server.py
+    plan: free
